@@ -1,92 +1,55 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr"><head><meta charset="utf-8"><title>Cake order demo</title>
-<meta name="claude:search" content="A working demo of a custom cake order page for bakeries, using a made-up bakery. A customer picks size, flavour, colour, date and a photo and sees the price and deposit; the shop sees each order on a board and moves it along. Pink and cherry red, in English and Arabic. Also known as a cake builder or bakery order form.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#ffd3dc,#3a0f1c);--card:light-dark(#fff,#521a2a);--ink:light-dark(#3b0a18,#ffe9ee);--red:light-dark(#c4123a,#ff7c98);--on:light-dark(#fff,#3a0f1c);--line:light-dark(#e9a3b3,#8a3f54)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Baloo Bhaijaan 2",system-ui,sans-serif;overflow-x:clip}
-[hidden]{display:none!important}
-header,main,footer{max-width:1180px;margin:auto;padding:14px max(16px,3vw)}
-header{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-header b{font-size:24px;font-weight:800;margin-inline-end:auto}
-h1{font-size:clamp(32px,5vw,50px);line-height:1.08;margin:0 0 8px;font-weight:800;text-wrap:balance}
-h2{font-size:22px;margin:0 0 8px}
-button,select,input,textarea{font:inherit;color:inherit;min-height:44px;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:6px 14px}
-button{cursor:pointer}
-input,textarea,select{width:100%}header select{width:auto}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-[aria-pressed=true],.go{background:var(--red);color:var(--on);border-color:var(--red);font-weight:700}
-#order{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px)}
-.pic{position:sticky;top:12px;align-self:start}
-.pic svg{width:100%;max-height:52vh;display:block}
-.sum{display:flex;justify-content:space-between;gap:12px;font-size:19px}.sum strong{font-size:30px;line-height:1.1}
-form{background:var(--card);border-radius:24px;padding:clamp(16px,3vw,30px);display:grid;gap:18px}
-fieldset{border:0;padding:0;margin:0}legend,label{font-weight:700;padding:0;display:block;margin-bottom:6px}
-.opts{display:flex;flex-wrap:wrap;gap:8px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.sw{width:44px;padding:0;border-radius:50%}.sw[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
-#err{color:var(--red);font-weight:700;margin:0}
-#done{background:var(--card);border-radius:24px;padding:24px;margin-bottom:22px}
-pre{white-space:pre-wrap;font:inherit;border:2px dashed var(--line);border-radius:12px;padding:14px;margin:12px 0}
-#cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-#cols section{background:var(--card);border-radius:18px;padding:14px}
-article{border-top:2px solid var(--line);padding:12px 0}article p{margin:2px 0;overflow-wrap:anywhere}article img{width:100%;border-radius:10px}
-small{font-size:14px}
-@media(max-width:900px){#cols{grid-template-columns:1fr 1fr}}
-@media(max-width:680px){#order{grid-template-columns:1fr}.pic{position:static}.pic svg{max-height:32vh}}
-@media(max-width:480px){#cols,.two{grid-template-columns:1fr}}
-</style></head><body>
-<header><b>Warda Cakes</b>
-<button id="vOrder" type="button"></button><button id="vShop" type="button"></button>
-<select id="cur" aria-label="Currency"><option>AED</option><option>EGP</option><option>GBP</option><option>AUD</option><option>CAD</option></select>
-<button id="lang" type="button"></button></header>
-<main><div id="order"><div class="pic"><h1 data-t="h1"></h1><svg id="cake" viewBox="0 0 400 330" role="img" aria-label="Cake preview"></svg>
-<div class="sum"><span><span data-t="total"></span><br><strong id="tot"></strong></span><span><span data-t="dep"></span><br><strong id="dep"></strong></span></div></div>
-<form id="f" novalidate><fieldset><legend data-t="size"></legend><div class="opts" id="oSize"></div></fieldset>
-<fieldset><legend data-t="flav"></legend><div class="opts" id="oFlav"></div></fieldset>
-<fieldset><legend data-t="col"></legend><div class="opts" id="oCol"></div></fieldset>
-<div><label for="msg" data-t="msg"></label><input id="msg" maxlength="18"></div>
-<div class="two"><div><label for="date" data-t="date"></label><input id="date" type="date"></div><div><label for="name" data-t="name"></label><input id="name" maxlength="40" autocomplete="name"></div></div>
-<div><label for="note" data-t="note"></label><textarea id="note" rows="2" maxlength="300"></textarea></div>
-<div><label for="pic" data-t="photo"></label><input id="pic" type="file" accept="image/*"></div>
-<p id="err" role="alert" hidden></p><button class="go" data-t="send"></button></form></div>
-<div id="shop" hidden><div id="done" hidden><h2 data-t="got"></h2><span data-t="wa"></span><pre id="wa"></pre><button id="copy" type="button" data-t="copy"></button></div>
-<h1 data-t="board"></h1><p data-t="sub"></p><div id="cols"></div></div></main>
-<footer><small data-t="foot"></small></footer>
-<script>{
-const T={en:{h1:'Design your cake, see the price',total:'Total',dep:'50% deposit',size:'Size',flav:'Flavour',col:'Colour',msg:'Writing on the cake',date:'Date needed',name:'Your name',note:'Theme, allergies or details',photo:'Inspiration photo',send:'Place demo order',got:'Order added to the shop board',wa:'The message the shop would receive on WhatsApp. Nothing has been sent.',copy:'Copy message',copied:'Copied',board:'Orders to bake',sub:'What the shop sees. Move an order along as the work gets done.',foot:'Demo with a made-up bakery, sample orders and sample prices. No payment is taken and no message is sent. Orders stay in this browser tab.',vo:'Customer page',vs:'Shop board',other:'العربية',next:'Move on',need:'Please add your name and a date at least 2 days from today.',none:'Nothing here',st:['New','Deposit paid','Baking','Ready'],s:['Bento','Small, 8 people','Medium, 15 people','Two tiers, 30 people'],f:['Vanilla','Chocolate','Red velvet','Pistachio'],c:['Pink','Cream','Blue','Chocolate']},
-ar:{h1:'صمّم تورتتك وشوف السعر',total:'الإجمالي',dep:'عربون 50%',size:'الحجم',flav:'النكهة',col:'اللون',msg:'الكتابة على التورتة',date:'تاريخ الاستلام',name:'الاسم',note:'الفكرة أو الحساسية أو أي تفاصيل',photo:'صورة للفكرة',send:'إرسال طلب تجريبي',got:'تمت إضافة الطلب إلى لوحة المحل',wa:'هذه هي الرسالة التي ستصل إلى المحل على واتساب. لم يتم إرسال أي شيء.',copy:'نسخ الرسالة',copied:'تم النسخ',board:'طلبات للتحضير',sub:'هذا ما يراه المحل. انقل الطلب للمرحلة التالية مع تقدم العمل.',foot:'نسخة تجريبية لمحل غير حقيقي بطلبات وأسعار للتوضيح فقط. لا يوجد دفع ولا إرسال رسائل. الطلبات تبقى في هذه الصفحة فقط.',vo:'صفحة العميل',vs:'لوحة المحل',other:'English',next:'المرحلة التالية',need:'اكتب الاسم واختر تاريخًا بعد يومين على الأقل.',none:'لا يوجد',st:['جديد','تم دفع العربون','قيد التحضير','جاهز'],s:['بينتو','صغيرة، 8 أفراد','وسط، 15 فردًا','دورين، 30 فردًا'],f:['فانيليا','شوكولاتة','ريد فيلفت','فستق'],c:['وردي','كريمي','أزرق','شوكولاتة']}};
-const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const P=[60,180,290,560],X=[0,10,20,40],R={AED:1,EGP:8,GBP:.25,AUD:.42,CAD:.38},C=['#f58ca6','#fff1d6','#8fc7ea','#6b3a2a'],D=['#d9627f','#e8cfa0','#5fa0cb','#4a2519'];
-const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
-let S={l:'en',v:'order',cur:'AED',s:1,f:0,c:0,last:null,o:[{n:'Mona',s:2,f:3,c:1,d:day(3),m:'Happy 30th',t:'Gold leaf',st:0},{n:'James',s:0,f:1,c:3,d:day(2),m:'Congrats',t:'No nuts',st:1},{n:'Salma',s:3,f:0,c:0,d:day(5),m:'Salma & Ali',t:'Fresh flowers',st:2}]},photo='';
-const money=o=>Math.round((P[o.s]+X[o.f])*R[S.cur]),fm=n=>'\u2066'+S.cur+' '+n.toLocaleString('en')+'\u2069';
-const nice=d=>new Date(d+'T12:00').toLocaleDateString(S.l=='ar'?'ar-EG':'en-GB',{weekday:'short',day:'numeric',month:'short'});
-function cake(){const c=C[S.c],d=D[S.c],tier=(x,y,w,h)=>{let a='';const n=Math.round(w/28),k=w/n;for(let i=0;i<n;i++)a+=`<path d="M${x+i*k} ${y}v${16+i%3*9}a${k/2} ${k/2} 0 0 0 ${k} 0v-${16+i%3*9}z" fill="${d}"/>`;return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${c}"/><rect x="${x+w*.78}" y="${y}" width="${w*.22}" height="${h}" rx="10" fill="${d}" opacity=".45"/>${a}<ellipse cx="${x+w/2}" cy="${y}" rx="${w/2}" ry="15" fill="${c}"/>`};
-const w=[130,190,240,250][S.s],h=S.s==3?100:[80,105,115][S.s],x=200-w/2,y=270-h,top=S.s==3?y-88:y,tw=S.s==3?150:w;
-let ch='';for(let i=0;i<5;i++){const cx=200-tw*.34+i*tw*.17;ch+=`<path d="M${cx} ${top-12}q3-18 13-24" stroke="#4d7a35" stroke-width="3" fill="none"/><circle cx="${cx}" cy="${top-8}" r="11" fill="#c4123a"/><circle cx="${cx-4}" cy="${top-12}" r="3" fill="#fff" opacity=".8"/>`}
-$('cake').innerHTML=`<ellipse cx="200" cy="292" rx="165" ry="20" fill="#3b0a18" opacity=".18"/><path d="M165 280h70l16 30h-102z" fill="#fff"/><ellipse cx="200" cy="274" rx="158" ry="17" fill="#fff"/><ellipse cx="200" cy="270" rx="146" ry="12" fill="#f4dfe4"/>${tier(x,y,w,h)}${S.s==3?tier(125,top,150,88):''}${ch}<text x="200" y="${270-h*.22}" text-anchor="middle" font-size="${w>180?23:15}" font-weight="700" fill="${S.c==3?'#fff':'#3b0a18'}">${esc($('msg').value)}</text>`}
-function text(o){const t=T[S.l];return [t.name+': '+o.n,t.size+': '+t.s[o.s],t.flav+': '+t.f[o.f],t.col+': '+t.c[o.c],t.msg+': '+(o.m||'-'),t.date+': '+nice(o.d),t.note+': '+(o.t||'-'),t.total+': '+fm(money(o))+', '+t.dep+': '+fm(Math.round(money(o)/2))].join('\n')}
-function draw(){const t=T[S.l];document.documentElement.lang=S.l;document.documentElement.dir=S.l=='ar'?'rtl':'ltr';
-document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t[e.dataset.t]);$('vOrder').textContent=t.vo;$('vShop').textContent=t.vs;$('lang').textContent=t.other;$('cur').value=S.cur;
-$('vOrder').setAttribute('aria-pressed',S.v=='order');$('vShop').setAttribute('aria-pressed',S.v=='shop');$('order').hidden=S.v!='order';$('shop').hidden=S.v!='shop';
-const b=(k,a)=>a.map((x,i)=>`<button type="button" data-k="${k}" data-i="${i}" aria-pressed="${S[k]==i}">${x}</button>`).join('');
-$('oSize').innerHTML=b('s',t.s);$('oFlav').innerHTML=b('f',t.f);$('oCol').innerHTML=t.c.map((x,i)=>`<button type="button" class="sw" data-k="c" data-i="${i}" aria-label="${x}" aria-pressed="${S.c==i}" style="background:${C[i]}"></button>`).join('');
-const p=money(S);$('tot').textContent=fm(p);$('dep').textContent=fm(Math.round(p/2));cake();
-$('done').hidden=S.last===null;if(S.last!==null)$('wa').textContent=text(S.o[S.last]);
-$('cols').innerHTML=t.st.map((n,k)=>{const a=S.o.map((o,i)=>[o,i]).filter(z=>z[0].st==k).sort((q,r)=>q[0].d<r[0].d?-1:1);return `<section><h2>${n} (${a.length})</h2>${a.map(([o,i])=>`<article><p><b>${esc(o.n)}</b>, ${nice(o.d)}</p><p>${t.s[o.s]}, ${t.f[o.f]}, ${t.c[o.c]}</p><p>${esc(o.m)}</p><p>${esc(o.t)}</p>${o.p?`<img alt="" src="${o.p}">`:''}<p><b>${fm(money(o))}</b></p>${k<3?`<button type="button" data-n="${i}">${t.next}</button>`:''}</article>`).join('')||`<p>${t.none}</p>`}</section>`}).join('')}
-$('f').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){const{k,i}=b.dataset;S[k]=+i;draw();document.querySelector(`[data-k="${k}"][data-i="${i}"]`).focus()}});
-$('msg').addEventListener('input',cake);
-$('pic').addEventListener('change',e=>{const g=e.target.files[0];photo='';if(!g)return;const u=URL.createObjectURL(g),m=new Image();m.onload=()=>{const k=Math.min(1,480/m.width),c=document.createElement('canvas');c.width=m.width*k;c.height=m.height*k;c.getContext('2d').drawImage(m,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.75);URL.revokeObjectURL(u)};m.src=u});
-$('f').addEventListener('submit',e=>{e.preventDefault();const n=$('name').value.trim(),d=$('date').value,bad=!n||!d||d<day(2);$('err').hidden=!bad;if(bad){$('err').textContent=T[S.l].need;return}
-S.o.push({n,d,s:S.s,f:S.f,c:S.c,m:$('msg').value.trim(),t:$('note').value.trim(),p:photo,st:0});S.last=S.o.length-1;S.v='shop';$('f').reset();photo='';draw();scrollTo(0,0)});
-$('cols').addEventListener('click',e=>{const n=e.target.dataset.n;if(n!==undefined){S.o[n].st++;draw()}});
-$('vOrder').onclick=()=>{S.v='order';draw()};$('vShop').onclick=()=>{S.v='shop';S.last=null;draw()};
-$('lang').onclick=()=>{S.l=S.l=='en'?'ar':'en';$('err').hidden=true;draw()};$('cur').onchange=e=>{S.cur=e.target.value;draw()};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('wa').textContent);$('copy').textContent=T[S.l].copied}catch{getSelection().selectAllChildren($('wa'))}};
-const F=['msg','date','name','note'],H=window.claude?.hot;
-const boot=d=>{if(d?.S){S=d.S;F.forEach(i=>$(i).value=d.v[i]||'')}else $('msg').value='Happy Birthday';$('date').min=day(2);draw()};
-H?.snapshot?.(()=>({S,v:Object.fromEntries(F.map(i=>[i,$(i).value]))}));H?.ready?H.ready(boot):boot(H?.data);
-}</script></body></html>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="A demo order page for custom cake shops. Customers design a cake, see the price and deposit, and every order lands on the baker's board. In English and Arabic.">
+<meta name="theme-color" content="#c4123a">
+<meta property="og:title" content="Design your cake, see the price">
+<meta property="og:description" content="A demo custom cake order page with a live 3D cake and an order board for the baker.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abdelrahmanessam1254.github.io/cake-order-demo/">
+<meta property="og:image" content="https://abdelrahmanessam1254.github.io/cake-order-demo/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 15q1-9 9-12' stroke='%234d6b22' stroke-width='2.4' fill='none'/%3E%3Ccircle cx='15' cy='21' r='9' fill='%23c4123a'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/alexandria-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="vendor/three.module.min.js"><link rel="modulepreload" href="vendor/three.core.min.js">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<header>
+  <a class="brand" href="./">Warda Cakes</a>
+  <nav><button id="vOrder" type="button"></button><button id="vShop" type="button"></button></nav>
+  <div class="tools"><select id="cur" aria-label="Currency"><option>AED</option><option>EGP</option><option>GBP</option><option>AUD</option><option>CAD</option></select>
+  <button id="lang" type="button"></button></div>
+</header>
+<main>
+<div id="order">
+  <section class="stage">
+    <h1 data-t="h1"></h1>
+    <div class="view"><canvas id="cake" role="img" aria-label="Cake preview"></canvas><svg id="flat" viewBox="0 0 400 330" role="img" aria-label="Cake preview" hidden></svg></div>
+    <div class="under"><button id="cut" type="button"></button><span data-t="turn"></span></div>
+  </section>
+  <form id="f" novalidate>
+    <fieldset><legend data-t="size"></legend><div class="sizes" id="oSize"></div></fieldset>
+    <fieldset><legend data-t="flav"></legend><div class="flavs" id="oFlav"></div></fieldset>
+    <fieldset><legend><span data-t="col"></span> <i id="colName"></i></legend><div class="cols" id="oCol"></div></fieldset>
+    <div><label for="msg" data-t="msg"></label><input id="msg" maxlength="18" autocomplete="off"></div>
+    <div class="two"><div><label for="date" data-t="date"></label><input id="date" type="date"></div><div><label for="name" data-t="name"></label><input id="name" maxlength="40" autocomplete="name"></div></div>
+    <div><label for="note" data-t="note"></label><textarea id="note" rows="3" maxlength="300"></textarea></div>
+    <div><label for="pic" data-t="photo"></label><div class="drop"><input id="pic" type="file" accept="image/*"><img id="thumb" alt="" hidden><span id="picText"></span></div></div>
+    <div class="pay"><p id="err" role="alert" hidden></p>
+      <div class="sum"><span data-t="total"></span><strong id="tot"></strong><small><span data-t="dep"></span> <b id="dep"></b></small></div>
+      <button class="go" data-t="send"></button></div>
+  </form>
+</div>
+<div id="shop" hidden>
+  <section id="done" hidden>
+    <div><h2 data-t="got"></h2><p data-t="wa"></p><button id="copy" type="button" data-t="copy"></button></div>
+    <div class="chat"><pre id="wa"></pre></div>
+  </section>
+  <div class="head"><div><h1 data-t="board"></h1><p data-t="sub"></p></div><dl id="stats"></dl></div>
+  <div id="cols"></div>
+</div>
+</main>
+<footer data-t="foot"></footer>
+<script src="app.js"></script>
+<script type="module" src="cake.js" onerror="flatCake()"></script>
+</body></html>
